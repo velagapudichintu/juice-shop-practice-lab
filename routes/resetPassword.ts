@@ -14,13 +14,19 @@ import * as security from '../lib/insecurity'
 import { UserModel } from '../models/user'
 
 export function resetPassword () {
-  return async ({ body, connection }: Request, res: Response, next: NextFunction) => {
-    const email = body.email
-    const answer = body.answer
-    const newPassword = body.new
-    const repeatPassword = body.repeat
-    if (!email || !answer) {
-      next(new Error('Blocked illegal activity by ' + connection.remoteAddress))
+  return async ({ body }: Request, res: Response, next: NextFunction) => {
+    const email = body?.email
+    const answer = body?.answer
+    const newPassword = body?.new
+    const repeatPassword = body?.repeat
+
+    if (
+      typeof email !== 'string' || !email ||
+      typeof answer !== 'string' || !answer
+    ) {
+      res.status(400).json({
+        error: 'Invalid password reset request'
+      })
       return
     }
     if (!newPassword || newPassword === 'undefined') {
