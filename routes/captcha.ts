@@ -34,7 +34,23 @@ export function captchas () {
 
 export const verifyCaptcha = () => async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const captcha = await CaptchaModel.findOne({ where: { captchaId: req.body.captchaId } })
+    const captchaId = req.body?.captchaId
+
+    if (
+      typeof captchaId !== 'number' ||
+      !Number.isSafeInteger(captchaId) ||
+      captchaId < 0
+    ) {
+      res.status(400).json({
+        error: 'Invalid or missing CAPTCHA ID'
+      })
+      return
+    }
+
+    const captcha = await CaptchaModel.findOne({
+      where: { captchaId }
+    })
+
     if ((captcha != null) && req.body.captcha === captcha.answer) {
       next()
     } else {
